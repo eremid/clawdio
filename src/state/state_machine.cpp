@@ -67,25 +67,15 @@ static void _apply_display_chrome(app_state_t new_state) {
     } else {
         DisplayEngine::set_focus_mode(false, "");
 
-        // Percentage/"Used" text competes visually with the mascot + gauge
-        // during activities, so hide it for those and restore it otherwise.
-        bool is_activity = (new_state == STATE_THINKING || new_state == STATE_READING ||
-                             new_state == STATE_WORKING || new_state == STATE_COMPILING);
-        DisplayEngine::set_usage_visible(!is_activity);
+        // The usage row and bar have their own zone above the mascot, so
+        // they stay visible during activities: the bar always shows usage
+        // (the mascot alone conveys what Claude is doing).
+        DisplayEngine::set_usage_visible(true);
 
-        // Gauge dynamic colors for activities
-        if (new_state == STATE_THINKING) {
-            DisplayEngine::set_gauge_mode(3); // GAUGE_MODE_PULSE_BLUE
-        } else if (new_state == STATE_READING) {
-            DisplayEngine::set_gauge_mode(2); // GAUGE_MODE_RADAR
-        } else if (new_state == STATE_COMPILING) {
-            DisplayEngine::set_gauge_mode(1); // GAUGE_MODE_LOADING (spinner fits "building")
-        } else if (new_state == STATE_ANSWER_FINISHED) {
-            DisplayEngine::set_gauge_mode(4); // GAUGE_MODE_PULSE_GREEN
-        } else if (new_state == STATE_COOL) {
-            DisplayEngine::set_gauge_mode(6); // GAUGE_MODE_CYBERPUNK
+        if (new_state == STATE_COOL) {
+            DisplayEngine::set_gauge_mode(6); // GAUGE_MODE_CYBERPUNK (usage in cyan)
         } else if (new_state == STATE_IDLE) {
-            DisplayEngine::set_gauge_mode(7); // GAUGE_MODE_BREATHING
+            DisplayEngine::set_gauge_mode(7); // GAUGE_MODE_BREATHING (usage, gently pulsing)
         } else {
             DisplayEngine::set_gauge_mode(0); // GAUGE_MODE_NORMAL
         }
