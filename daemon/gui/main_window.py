@@ -51,8 +51,11 @@ EXPRESSION_IMAGE_MAP = {
     "idle": "expr_idle.png",
     "boot": "expr_idle.png",
     "thinking": "expr_thinking.png",
+    "reading": "expr_reading.png",
     "connecting_wifi": "expr_thinking.png",
     "working": "expr_working.png",
+    # Same fallback as the firmware: no dedicated compiling art yet.
+    "compiling": "expr_working.png",
     "sleeping": "expr_sleeping.png",
     "yawning": "expr_yawning.png",
     "celebration": "expr_celebration.png",
