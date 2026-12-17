@@ -1,11 +1,13 @@
 """Rebuild assets/generated/sprite_thinking.h: the mascot scratches its head
 (arm raised, hand rubbing the top-right of the head) with three dots bouncing
-in a wave above it. Starts from the original frames in git HEAD."""
+in a wave above it. Starts from the original frames of the project's
+initial commit (ORIG_REF), so it can be re-run any time."""
 import re, subprocess, sys
 from PIL import Image, ImageDraw
 import os
 REPO=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT=REPO+'/assets/generated/sprite_thinking.h'
-src=subprocess.run(['git','-C',REPO,'show','HEAD:assets/generated/sprite_thinking.h'],capture_output=True,text=True,check=True).stdout
+ORIG_REF='bb789c2'  # initial commit: original sprite_converter.py output
+src=subprocess.run(['git','-C',REPO,'show',ORIG_REF+':assets/generated/sprite_thinking.h'],capture_output=True,text=True,check=True).stdout
 def to_rgb(c): return (((c>>11)&31)*255//31, ((c>>5)&63)*255//63, (c&31)*255//31)
 def to_565(p): return ((p[0]&0xF8)<<8)|((p[1]&0xFC)<<3)|(p[2]>>3)
 frames=[]
@@ -17,7 +19,7 @@ for idx,body in re.findall(r'_frame(\d+)\[\] PROGMEM = \{(.*?)\};',src,re.S):
 assert len(frames)==8 and all(len(f)==16384 for f in frames)
 BLACK=(0,0,0); WHITE=(255,255,255)
 SHIFT,CUT=22,44            # the old thought ring sits in rows 0..40; body starts at 47
-out_frames=[]
+out_frames=[]; images=[]
 for k,px in enumerate(frames):
     raw=Image.new('RGB',(128,128)); raw.putdata([to_rgb(c) for c in px])
     BODY=raw.getpixel((64,70))
@@ -53,7 +55,15 @@ for k,px in enumerate(frames):
             p=g.getpixel((x,y))
             if (x,y) in orig565 and p==before.getpixel((x,y)): data.append(orig565[(x,y)])
             else: data.append(to_565(p))
-    out_frames.append(data)
+    out_frames.append(data); images.append(g)
+def save_sheet(images, path, scale=3):
+    """4x2 sprite sheet like the other imgs/expr_*.png (the desktop app shows frame 0)."""
+    cell = 128 * scale
+    sheet = Image.new('RGB', (4 * cell, 2 * cell), (0, 0, 0))
+    for k, im in enumerate(images):
+        sheet.paste(im.resize((cell, cell), Image.NEAREST), ((k % 4) * cell, (k // 4) * cell))
+    sheet.save(path)
+
 def rle(px):
     out=[];cur=px[0];n=1
     for p in px[1:]:
@@ -77,4 +87,5 @@ lines+=['// Sprite sheet structure for thinking','static const sprite_sheet_t sp
  '        '+', '.join(f'sprite_thinking_frame{k}' for k in range(8)),'    },','    { // frame_sizes',
  '        '+', '.join(map(str,sizes)),'    }','};','']
 open(OUT,'w').write('\n'.join(lines))
+save_sheet(images, REPO+'/imgs/expr_thinking.png')
 print('sizes',sizes,'total',sum(sizes))
