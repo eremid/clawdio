@@ -76,27 +76,28 @@ static void _render_mascot() {
 
 static void _render_percentage() {
     if (_focus_mode) return;
-    // Clear previous text areas. Height is capped at SPRITE_Y so this never
-    // paints over the mascot's top edge on frames where only this layer
-    // (not the mascot) is dirty.
-    TextRenderer::clear_region(GAUGE_CENTER_X - 60, USAGE_TEXT_Y, 120, SPRITE_Y - USAGE_TEXT_Y);
+    // Clear the "5H 9%" row only: it must not touch the weekly badge above
+    // or the usage bar (GAUGE_BAR_Y) below, which are separate layers.
+    const int16_t clear_y = PCT_TEXT_Y - 2;
+    TextRenderer::clear_region(GAUGE_CENTER_X - 75, clear_y, 150, GAUGE_BAR_Y - 2 - clear_y);
     if (!_usage_visible) return;
 
-    TextRenderer::draw_string(GAUGE_CENTER_X, USAGE_TEXT_Y, "5H USAGE", COLOR_TEXT_DIM, true, 1);
-
-    // Choose color based on percentage string (very basic parsing)
     // Same thresholds as GaugeRenderer::get_color() and the SAD/LOW_TOKENS
-    // state transitions, so the number, the arc, and the mascot's mood agree.
+    // state transitions, so the number, the bar, and the mascot's mood agree.
     uint16_t color = COLOR_GAUGE_GREEN;
     int val = atoi(_pct_text[0] == '~' ? _pct_text + 1 : _pct_text);
     if (val >= g_app_data.tokens.low_pct) color = COLOR_GAUGE_RED;
     else if (val >= g_app_data.tokens.warning_pct) color = COLOR_GAUGE_YELLOW;
-    
-    // Draw text
-    TextRenderer::draw_string(GAUGE_CENTER_X, PCT_TEXT_Y, _pct_text, color, true, 4);
-    
-    // Draw Used
-    TextRenderer::draw_string(GAUGE_CENTER_X, USED_TEXT_Y, "Used", COLOR_TEXT_PRIMARY, true, 1);
+
+    // "5H" label then the percentage, centered as one group. The label is
+    // bottom-aligned with the digits (7 font rows per scale step).
+    const char *label = "5H";
+    uint16_t label_w = TextRenderer::string_width(label, PCT_LABEL_SCALE);
+    uint16_t pct_w = TextRenderer::string_width(_pct_text, PCT_TEXT_SCALE);
+    int16_t x = GAUGE_CENTER_X - (label_w + PCT_LABEL_GAP + pct_w) / 2;
+    int16_t label_y = PCT_TEXT_Y + 7 * (PCT_TEXT_SCALE - PCT_LABEL_SCALE);
+    TextRenderer::draw_string(x, label_y, label, COLOR_TEXT_LABEL, false, PCT_LABEL_SCALE);
+    TextRenderer::draw_string(x + label_w + PCT_LABEL_GAP, PCT_TEXT_Y, _pct_text, color, false, PCT_TEXT_SCALE);
 }
 
 static void _render_timer() {
@@ -112,15 +113,14 @@ static void _render_timer() {
 static void _render_weekly_badge() {
     if (_focus_mode) return;
 
-    TextRenderer::clear_region(GAUGE_CENTER_X - 45, WEEKLY_BADGE_Y, 90, 9);
+    TextRenderer::clear_region(GAUGE_CENTER_X - 50, WEEKLY_BADGE_Y, 100, 7 * WEEKLY_BADGE_SCALE);
 
-    // Same thresholds as _render_percentage()/GaugeRenderer::get_color(), kept
-    // at scale 1 with a dim base color so it never competes with the primary number.
-    uint16_t color = COLOR_TEXT_DIM;
+    // Same thresholds as _render_percentage()/GaugeRenderer::get_color().
+    uint16_t color = COLOR_TEXT_LABEL;
     if (_weekly_pct_cached >= g_app_data.tokens.low_pct) color = COLOR_GAUGE_RED;
     else if (_weekly_pct_cached >= g_app_data.tokens.warning_pct) color = COLOR_GAUGE_YELLOW;
 
-    TextRenderer::draw_string(GAUGE_CENTER_X, WEEKLY_BADGE_Y, _weekly_badge_text, color, true, 1);
+    TextRenderer::draw_string(GAUGE_CENTER_X, WEEKLY_BADGE_Y, _weekly_badge_text, color, true, WEEKLY_BADGE_SCALE);
 }
 
 static void _render_wifi_icon() {

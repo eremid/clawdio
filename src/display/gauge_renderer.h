@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 // =============================================================
-// Gauge Renderer — Circular arc for token usage
+// Gauge Renderer — Horizontal bar for token usage
 // =============================================================
 
 namespace GaugeRenderer {
@@ -29,7 +29,7 @@ namespace GaugeRenderer {
     // Call periodically to animate dynamic modes. Returns true if redraw needed.
     bool tick();
 
-    // Render the gauge arc directly to the display
+    // Render the gauge bar directly to the display
     // Parameters:
     //   percentage  - Fill level (0.0 to 1.0)
     //   prev_pct    - Previous percentage (to optimize partial redraws)

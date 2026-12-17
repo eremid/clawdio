@@ -132,28 +132,34 @@
 #define CORE_RENDER          tskNO_AFFINITY   // Logic + Animation + Display tasks
 
 // --- UI Layout ---
-// Gauge arc
+// Top of the screen, above the mascot (which starts at SPRITE_Y=75):
+//   y=12..25  "7D 15%"            weekly usage, scale 2
+//   y=32..59  "5H" + "9%"         label scale 2, session usage scale 4
+//   y=65..68  usage bar
 #define GAUGE_CENTER_X       120
 #define GAUGE_CENTER_Y       120
-#define GAUGE_RADIUS_OUTER   116
-#define GAUGE_RADIUS_INNER   108
-#define GAUGE_ARC_START_DEG  225.0f   // Start angle (degrees)
-#define GAUGE_ARC_END_DEG    495.0f   // End angle (270° sweep)
+// The fill/animation math still works in arc degrees (270° sweep), mapped
+// linearly onto the bar's width.
+#define GAUGE_ARC_START_DEG  225.0f
+#define GAUGE_ARC_END_DEG    495.0f
 #define GAUGE_ARC_SWEEP_DEG  270.0f
 
+// Usage bar
+#define GAUGE_BAR_W          110
+#define GAUGE_BAR_H          4
+#define GAUGE_BAR_X          ((SCREEN_WIDTH - GAUGE_BAR_W) / 2)   // 65
+#define GAUGE_BAR_Y          65
+
 // Top texts
-// 7D weekly badge sits above USAGE_TEXT_Y: at y=14 the visible circle still
-// gives ~43px half-width (r=120, dy=~106..112), way more than the ~20px
-// half-width "7D 100%" needs at scale 1, and it stays above (outside) the
-// clear_region _render_percentage() uses (which starts at USAGE_TEXT_Y=25).
-#define WEEKLY_BADGE_Y        14
-#define USAGE_TEXT_Y         25
-#define PCT_TEXT_Y           40
-// PCT_TEXT_Y draws at scale 4 (28px tall), ending at row 67 — mascot starts
-// at SPRITE_Y=75, leaving only 7px (exactly one text row) before it. 68 is
-// the highest value that touches neither the percentage digits above nor
-// the mascot below.
-#define USED_TEXT_Y          68
+// At y=12 the visible circle is ~104px wide, enough for "7D 100%" (82px) at scale 2.
+#define WEEKLY_BADGE_Y       12
+#define WEEKLY_BADGE_SCALE   2
+// Session percentage (scale 4, 28px tall) with its "5H" label (scale 2)
+// on the left, bottom-aligned with the digits.
+#define PCT_TEXT_Y           32
+#define PCT_TEXT_SCALE       4
+#define PCT_LABEL_SCALE      2
+#define PCT_LABEL_GAP        8
 
 // Bottom texts
 // Mascot bottom edge is SPRITE_Y+SPRITE_HEIGHT-1 = 202. Timer/notification
@@ -183,6 +189,7 @@
 #define COLOR_TEXT_PRIMARY   0xFFFF   // White
 #define COLOR_TEXT_SECONDARY 0x7BEF   // Light gray
 #define COLOR_TEXT_DIM       0x4208   // Dim gray
+#define COLOR_TEXT_LABEL     0x9CF3   // Light gray, readable labels
 
 // WiFi icon colors
 #define COLOR_WIFI_OK        0x3E08   // Green
