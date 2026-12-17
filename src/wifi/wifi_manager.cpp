@@ -56,8 +56,8 @@ void WiFiManager::connect() {
         LOG_WIFI("Connected! IP: %s, RSSI: %d dBm", 
                  WiFi.localIP().toString().c_str(), WiFi.RSSI());
                  
-        // Sync time for contextual greetings (GMT-3 for Brazil)
-        configTime(-10800, 0, "pool.ntp.org");
+        // Sync time for contextual greetings (Europe/Paris, CET/CEST with automatic DST)
+        configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org");
     } else {
         g_app_data.wifi_status = APP_WIFI_FAILED;
         LOG_WIFI("Connection failed (status: %d)", WiFi.status());
