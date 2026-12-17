@@ -44,6 +44,9 @@ void WiFiManager::connect() {
     g_app_data.wifi_status = APP_WIFI_CONNECTING;
     
     WiFi.begin(ssid, pass);
+    // ESP32-C3 SuperMini boards have a poorly matched antenna: at full TX power
+    // they often fail to associate (status 6). Lowering TX power is the known fix.
+    WiFi.setTxPower(WIFI_POWER_8_5dBm);
     
     // Wait up to 10 seconds for connection
     uint32_t start = millis();
