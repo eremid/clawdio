@@ -165,6 +165,12 @@ class DaemonController(QObject):
             "tcp": int(critical_pct),
         })
 
+    def set_device_footer(self, visible):
+        """Relays the "show bottom text" choice (Settings page), same pattern
+        as set_language(): the firmware reads 'ftr' to show or hide the
+        session reset timer and the contextual messages under the mascot."""
+        server.update_state({"ftr": bool(visible)})
+
     # ------------------------------------------------------------------
     # Automatic mode
     # ------------------------------------------------------------------

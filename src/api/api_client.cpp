@@ -177,6 +177,10 @@ bool ApiClient::fetch_status() {
         g_app_data.lang[sizeof(g_app_data.lang) - 1] = '\0';
     }
 
+    // 'ftr': GUI setting to hide the bottom text (reset timer + messages).
+    // Omitted by the CLI: keep the current value (shown by default).
+    if (doc["ftr"].is<bool>()) g_app_data.show_footer = doc["ftr"].as<bool>();
+
     g_app_data.last_error[0] = '\0';
     bool has_error = false;
     if (doc["err"].is<const char*>()) {

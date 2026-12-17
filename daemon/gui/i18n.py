@@ -159,6 +159,10 @@ STRINGS = {
         "pt": "Minimizar para a bandeja ao fechar",
         "en": "Minimize to tray on close",
     },
+    "settings.device_footer_label": {
+        "pt": "Mostrar o texto inferior na tela (reset e mensagens)",
+        "en": "Show the bottom text on the device (reset and messages)",
+    },
     "settings.about_title": {"pt": "Sobre", "en": "About"},
     "settings.about_text": {
         "pt": "ClawdIO é o painel de controle de um mascote de mesa (ESP32 + tela "

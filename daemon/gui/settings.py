@@ -29,6 +29,8 @@ DEFAULT_LANGUAGE = "pt"
 DEFAULT_TOKEN_WARNING_PCT = 50
 DEFAULT_TOKEN_LOW_PCT = 80
 DEFAULT_TOKEN_CRITICAL_PCT = 95
+# Bottom text on the device (session reset timer + contextual messages).
+DEFAULT_SHOW_DEVICE_FOOTER = True
 
 
 def _settings():
@@ -109,6 +111,14 @@ def get_token_critical_pct():
 
 def set_token_critical_pct(pct):
     _settings().setValue("token_critical_pct", int(pct))
+
+
+def get_show_device_footer():
+    return _to_bool(_settings().value("show_device_footer", DEFAULT_SHOW_DEVICE_FOOTER))
+
+
+def set_show_device_footer(enabled):
+    _settings().setValue("show_device_footer", bool(enabled))
 
 
 def _to_bool(val):

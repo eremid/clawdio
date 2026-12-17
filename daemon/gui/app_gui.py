@@ -140,6 +140,7 @@ def main():
         gui_settings.get_token_low_pct(),
         gui_settings.get_token_critical_pct(),
     )
+    controller.set_device_footer(gui_settings.get_show_device_footer())
 
     main_window = MainWindow(controller)
     tray = TrayIcon(controller, main_window, app)

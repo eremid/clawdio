@@ -803,6 +803,11 @@ class SettingsPage(QWidget):
         self.tray_check.toggled.connect(self._on_tray_toggled)
         form_layout.addWidget(self.tray_check)
 
+        self.footer_check = QCheckBox()
+        self.footer_check.setChecked(gui_settings.get_show_device_footer())
+        self.footer_check.toggled.connect(self._on_footer_toggled)
+        form_layout.addWidget(self.footer_check)
+
         root.addWidget(form)
 
         # --- Token usage thresholds -----------------------------------
@@ -886,6 +891,7 @@ class SettingsPage(QWidget):
         self.token_critical_label.setText(i18n.tr("settings.token_critical_label"))
         self.autostart_check.setText(i18n.tr("settings.autostart_label"))
         self.tray_check.setText(i18n.tr("settings.tray_label"))
+        self.footer_check.setText(i18n.tr("settings.device_footer_label"))
         self.about_title.setText(i18n.tr("settings.about_title"))
         self.about_text.setText(i18n.tr("settings.about_text"))
 
@@ -965,6 +971,10 @@ class SettingsPage(QWidget):
     def _on_tray_toggled(self, checked):
         gui_settings.set_minimize_to_tray(checked)
         self.main_window.minimize_to_tray = checked
+
+    def _on_footer_toggled(self, checked):
+        gui_settings.set_show_device_footer(checked)
+        self.controller.set_device_footer(checked)
 
 
 # ------------------------------------------------------------------

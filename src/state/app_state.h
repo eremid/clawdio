@@ -97,6 +97,8 @@ typedef struct {
                                         // of canned messages when non-empty
     char          lang[3];             // 'lang': UI language, "pt" or "en"
                                         // (matches daemon GUI's codes exactly)
+    bool          show_footer;         // 'ftr': show the reset timer and the
+                                        // messages under the mascot (GUI setting)
 } app_data_t;
 
 // --- Global shared data instance ---

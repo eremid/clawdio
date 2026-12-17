@@ -47,6 +47,9 @@ static char _focus_text[32] = {0};
 // Usage (percentage/"Used") block visibility — independent of focus mode.
 static bool _usage_visible = true;
 
+// Bottom text (reset timer + messages), toggled from the GUI ('ftr').
+static bool _footer_visible = true;
+
 // --- Private helpers ---
 
 static void _render_background() {
@@ -101,9 +104,10 @@ static void _render_percentage() {
 }
 
 static void _render_timer() {
-    if (_focus_mode || _timer_text[0] == '\0') return;
-    
+    if (_focus_mode) return;
+
     TextRenderer::clear_region(GAUGE_CENTER_X - 70, TIMER_TEXT_Y, 140, 10);
+    if (!_footer_visible || _timer_text[0] == '\0') return;
     
     char full_text[64];
     snprintf(full_text, sizeof(full_text), "Reset: %s", _timer_text);
@@ -150,7 +154,9 @@ static void _render_notification() {
 
     TextRenderer::clear_region(GAUGE_CENTER_X - 100, y_pos, 200, clear_h);
     const char* text = _focus_mode ? _focus_text : _notification_text;
-    if (text[0] == '\0') return;
+    // The GUI can hide the bottom text; focus-mode texts (boot, WiFi setup,
+    // errors, "Zzz...") are the whole message there, so they always show.
+    if (text[0] == '\0' || (!_focus_mode && !_footer_visible)) return;
 
     TextRenderer::draw_string(GAUGE_CENTER_X, y_pos, text, _focus_mode ? COLOR_WHITE : COLOR_TEXT_PRIMARY, true, _focus_mode ? 2 : 1);
 }
@@ -277,6 +283,13 @@ void DisplayEngine::redraw_all() {
 void DisplayEngine::update() {
     if (GaugeRenderer::tick()) {
         mark_dirty(LAYER_GAUGE);
+    }
+
+    // Follow the GUI's "show bottom text" setting, received with the status.
+    if (g_app_data.show_footer != _footer_visible) {
+        _footer_visible = g_app_data.show_footer;
+        mark_dirty(LAYER_TIMER);
+        mark_dirty(LAYER_NOTIFICATION);
     }
     
     // Smooth brightness transition
